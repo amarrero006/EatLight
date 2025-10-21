@@ -243,43 +243,78 @@ export default function Home() {
   return (
     <main
       style={{
-        maxWidth: 720,
-        margin: "40px auto",
-        padding: 16,
-        fontFamily: "Inter, system-ui, sans-serif",
-        color: "#000",
+        maxWidth: 800,
+        margin: "0 auto",
+        padding: "60px 24px",
+        fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif",
+        color: "#1a202c",
+        minHeight: "100vh",
+        background: "linear-gradient(to bottom, #f7fafc, #ffffff)",
       }}
     >
       {/* Header with Navigation */}
-      <div style={{ marginBottom: 24 }}>
-        <h1 style={{ marginBottom: 8 }}>EatLight</h1>
+      <div style={{ marginBottom: 48 }}>
+        <h1 style={{ 
+          marginBottom: 24, 
+          fontSize: 42, 
+          fontWeight: 700, 
+          background: "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
+          WebkitBackgroundClip: "text",
+          WebkitTextFillColor: "transparent",
+          letterSpacing: "-0.02em"
+        }}>
+          EatLight
+        </h1>
         
         {/* Tab Navigation */}
-        <div style={{ display: "flex", gap: 8, borderBottom: "2px solid #e5e7eb", paddingBottom: 8, marginBottom: 16 }}>
+        <div style={{ display: "flex", gap: 4, background: "#f8fafc", padding: 4, borderRadius: 12, marginBottom: 24, boxShadow: "0 1px 3px rgba(0,0,0,0.05)" }}>
           <div
             style={{
-              padding: "8px 16px",
-              borderRadius: "8px 8px 0 0",
+              flex: 1,
+              padding: "12px 20px",
+              borderRadius: 10,
               textDecoration: "none",
-              color: "#111827",
-              background: "#f3f4f6",
-              border: "1px solid #e5e7eb",
-              borderBottom: "2px solid #3b82f6",
+              color: "#ffffff",
+              background: "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
               fontWeight: 600,
+              fontSize: 15,
+              textAlign: "center",
+              boxShadow: "0 4px 12px rgba(102, 126, 234, 0.3)",
+              transition: "all 0.2s",
             }}
           >
             📝 Log Meal
           </div>
           <Link
+            href="/goals"
+            style={{
+              flex: 1,
+              padding: "12px 20px",
+              borderRadius: 10,
+              textDecoration: "none",
+              color: "#64748b",
+              background: "transparent",
+              fontWeight: 500,
+              fontSize: 15,
+              textAlign: "center",
+              transition: "all 0.2s",
+            }}
+          >
+            🎯 Daily Goals
+          </Link>
+          <Link
             href="/dashboard"
             style={{
-              padding: "8px 16px",
-              borderRadius: "8px 8px 0 0",
+              flex: 1,
+              padding: "12px 20px",
+              borderRadius: 10,
               textDecoration: "none",
-              color: "#6b7280",
-              background: "#fff",
-              border: "1px solid #e5e7eb",
-              borderBottom: "none",
+              color: "#64748b",
+              background: "transparent",
+              fontWeight: 500,
+              fontSize: 15,
+              textAlign: "center",
+              transition: "all 0.2s",
             }}
           >
             📊 Today's Totals
@@ -287,22 +322,33 @@ export default function Home() {
         </div>
 
         {/* User Auth Info */}
-        <div style={{ display: "flex", gap: 8, alignItems: "center", justifyContent: "space-between", flexWrap: "wrap", marginBottom: 16 }}>
-          <p style={{ margin: 0, flex: "1 1 auto", minWidth: "200px" }}>
-            Click <strong>Go</strong> to record your meal description, or type it below.
+        <div style={{ display: "flex", gap: 12, alignItems: "center", justifyContent: "space-between", flexWrap: "wrap" }}>
+          <p style={{ margin: 0, flex: "1 1 auto", minWidth: "200px", color: "#64748b", fontSize: 15, lineHeight: 1.6 }}>
+            Click <strong style={{ color: "#1e293b" }}>Go</strong> to record, or type your meal below.
           </p>
           
           <div style={{ display: "flex", gap: 8, alignItems: "center", flexWrap: "wrap" }}>
             {status === "loading" ? (
-              <span style={{ color: "#6b7280", fontSize: 14 }}>Checking session…</span>
+              <span style={{ color: "#94a3b8", fontSize: 14 }}>Loading...</span>
             ) : session ? (
               <>
-                <span style={{ color: "#111827", fontSize: 14, whiteSpace: "nowrap" }}>
+                <span style={{ color: "#475569", fontSize: 14, whiteSpace: "nowrap" }}>
                   {session.user?.email || session.user?.name || "you"}
                 </span>
                 <button
                   onClick={() => signOut()}
-                  style={{ padding: "8px 12px", borderRadius: 8, border: "1px solid #e5e7eb", background: "#fff", fontSize: 14, whiteSpace: "nowrap", cursor: "pointer" }}
+                  style={{ 
+                    padding: "8px 16px", 
+                    borderRadius: 8, 
+                    border: "1px solid #e2e8f0", 
+                    background: "#ffffff", 
+                    fontSize: 14, 
+                    whiteSpace: "nowrap", 
+                    cursor: "pointer",
+                    color: "#64748b",
+                    fontWeight: 500,
+                    transition: "all 0.2s"
+                  }}
                 >
                   Sign out
                 </button>
@@ -313,7 +359,18 @@ export default function Home() {
                   console.log("🔵 Home page: Sign in clicked - redirecting to GitHub");
                   signIn("github", { redirect: true });
                 }}
-                style={{ padding: "8px 12px", borderRadius: 8, border: "1px solid #e5e7eb", background: "#fff", fontSize: 14, whiteSpace: "nowrap", cursor: "pointer" }}
+                style={{ 
+                  padding: "8px 16px", 
+                  borderRadius: 8, 
+                  border: "none", 
+                  background: "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
+                  fontSize: 14, 
+                  whiteSpace: "nowrap", 
+                  cursor: "pointer",
+                  color: "#fff",
+                  fontWeight: 600,
+                  boxShadow: "0 2px 8px rgba(102, 126, 234, 0.3)"
+                }}
               >
                 Sign in
               </button>
@@ -323,33 +380,54 @@ export default function Home() {
       </div>
 
       {/* Voice Recording Section */}
-      <div style={{ marginBottom: 24 }}>
-        <h3 style={{ fontSize: 16, marginBottom: 8, fontWeight: 600 }}>🎤 Voice Recording</h3>
-        <div style={{ display: "flex", gap: 8, alignItems: "center" }}>
+      <div style={{ 
+        marginBottom: 32, 
+        padding: 24, 
+        background: "#ffffff", 
+        borderRadius: 16, 
+        boxShadow: "0 1px 3px rgba(0,0,0,0.05), 0 10px 30px rgba(0,0,0,0.03)",
+        border: "1px solid #f1f5f9"
+      }}>
+        <h3 style={{ fontSize: 18, marginBottom: 16, fontWeight: 600, color: "#1e293b", display: "flex", alignItems: "center", gap: 8 }}>
+          🎤 Voice Recording
+        </h3>
+        <div style={{ display: "flex", gap: 12, alignItems: "center", flexWrap: "wrap" }}>
           <button
             onClick={onGo}
             disabled={processing}
             style={{
-              padding: "12px 20px",
-              borderRadius: 8,
+              padding: "14px 28px",
+              borderRadius: 12,
               border: "none",
-              background: processing ? "#9ca3af" : recording ? "#ef4444" : "#10b981",
+              background: processing ? "#cbd5e1" : recording ? "linear-gradient(135deg, #f43f5e 0%, #dc2626 100%)" : "linear-gradient(135deg, #10b981 0%, #059669 100%)",
               color: "white",
               fontSize: 16,
+              fontWeight: 600,
               cursor: processing ? "not-allowed" : "pointer",
+              boxShadow: recording ? "0 4px 16px rgba(244, 63, 94, 0.3)" : "0 4px 16px rgba(16, 185, 129, 0.3)",
+              transition: "all 0.2s"
             }}
           >
-            {recording ? "Stop" : "Go"}
+            {recording ? "⏹ Stop" : "⏺ Go"}
           </button>
-          <span style={{ color: "#6b7280", fontSize: 14 }}>
-            {recording ? "Recording... (auto-stops after 8s)" : "Click to start recording"}
+          <span style={{ color: "#64748b", fontSize: 14, fontWeight: 500 }}>
+            {recording ? "🔴 Recording... (auto-stops after 8s)" : "Click to start recording"}
           </span>
         </div>
       </div>
 
       {/* Text Input Section */}
-      <div style={{ marginBottom: 24 }}>
-        <h3 style={{ fontSize: 16, marginBottom: 8, fontWeight: 600 }}>✍️ Type Your Meal</h3>
+      <div style={{ 
+        marginBottom: 32, 
+        padding: 24, 
+        background: "#ffffff", 
+        borderRadius: 16, 
+        boxShadow: "0 1px 3px rgba(0,0,0,0.05), 0 10px 30px rgba(0,0,0,0.03)",
+        border: "1px solid #f1f5f9"
+      }}>
+        <h3 style={{ fontSize: 18, marginBottom: 16, fontWeight: 600, color: "#1e293b", display: "flex", alignItems: "center", gap: 8 }}>
+          ✍️ Type Your Meal
+        </h3>
         <div style={{ display: "flex", gap: 8, flexDirection: "column" }}>
           <textarea
             value={textInput}
@@ -362,54 +440,80 @@ export default function Home() {
             disabled={recording || processing}
             placeholder="e.g., I had a grilled chicken salad with olive oil dressing, and a side of sweet potato..."
             style={{
-              padding: 12,
-              borderRadius: 8,
-              border: "1px solid #e5e7eb",
-              fontSize: 14,
+              padding: 16,
+              borderRadius: 12,
+              border: "2px solid #e2e8f0",
+              fontSize: 15,
               fontFamily: "inherit",
               resize: "vertical",
-              minHeight: 80,
-              color: "#000",
+              minHeight: 100,
+              color: "#1e293b",
+              lineHeight: 1.6,
+              transition: "all 0.2s",
+              outline: "none"
             }}
+            onFocus={(e) => e.target.style.borderColor = "#667eea"}
+            onBlur={(e) => e.target.style.borderColor = "#e2e8f0"}
           />
           <button
             onClick={onTextSubmit}
             disabled={recording || processing || !textInput.trim()}
             style={{
-              padding: "12px 20px",
-              borderRadius: 8,
+              padding: "14px 28px",
+              borderRadius: 12,
               border: "none",
-              background: recording || processing || !textInput.trim() ? "#9ca3af" : "#3b82f6",
+              background: recording || processing || !textInput.trim() ? "#cbd5e1" : "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
               color: "white",
               fontSize: 16,
+              fontWeight: 600,
               cursor: recording || processing || !textInput.trim() ? "not-allowed" : "pointer",
               alignSelf: "flex-start",
+              boxShadow: recording || processing || !textInput.trim() ? "none" : "0 4px 16px rgba(102, 126, 234, 0.3)",
+              transition: "all 0.2s"
             }}
           >
-            {processing ? "Processing..." : "Analyze Meal"}
+            {processing ? "⏳ Processing..." : "✨ Analyze Meal"}
           </button>
-          <span style={{ color: "#6b7280", fontSize: 13 }}>
-            Tip: Press Cmd/Ctrl + Enter to submit
+          <span style={{ color: "#94a3b8", fontSize: 13, fontWeight: 500 }}>
+            💡 Tip: Press Cmd/Ctrl + Enter to submit
           </span>
         </div>
       </div>
 
       {error && (
-        <div style={{ marginTop: 8, color: "#b91c1c" }}>
-          <strong>Error:</strong> {error}
+        <div style={{ 
+          marginTop: 16, 
+          padding: 16, 
+          background: "linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%)",
+          borderRadius: 12,
+          color: "#991b1b",
+          border: "1px solid #fecaca",
+          boxShadow: "0 2px 8px rgba(220, 38, 38, 0.1)"
+        }}>
+          <strong>⚠️ Error:</strong> {error}
         </div>
       )}
 
       {transcript && (
-        <section style={{ marginTop: 24 }}>
-          <h3>Your Meal Description</h3>
+        <section style={{ 
+          marginTop: 32, 
+          padding: 24, 
+          background: "#ffffff", 
+          borderRadius: 16, 
+          boxShadow: "0 1px 3px rgba(0,0,0,0.05), 0 10px 30px rgba(0,0,0,0.03)",
+          border: "1px solid #f1f5f9"
+        }}>
+          <h3 style={{ fontSize: 18, marginBottom: 16, fontWeight: 600, color: "#1e293b" }}>📝 Your Meal Description</h3>
           <pre
             style={{
               whiteSpace: "pre-wrap",
               background: "#f8fafc",
-              padding: 12,
-              borderRadius: 8,
-              color: "#000",
+              padding: 16,
+              borderRadius: 12,
+              color: "#475569",
+              fontSize: 14,
+              lineHeight: 1.6,
+              border: "1px solid #e2e8f0"
             }}
           >
             {transcript}
@@ -418,38 +522,54 @@ export default function Home() {
       )}
 
       {nutrition && (
-        <section style={{ marginTop: 24 }}>
-          <h3>Nutrition (rough estimate)</h3>
+        <section style={{ 
+          marginTop: 32, 
+          padding: 24, 
+          background: "#ffffff", 
+          borderRadius: 16, 
+          boxShadow: "0 1px 3px rgba(0,0,0,0.05), 0 10px 30px rgba(0,0,0,0.03)",
+          border: "1px solid #f1f5f9"
+        }}>
+          <h3 style={{ fontSize: 18, marginBottom: 16, fontWeight: 600, color: "#1e293b" }}>🥗 Nutrition Analysis</h3>
           <pre
             style={{
               whiteSpace: "pre-wrap",
               background: "#f8fafc",
-              padding: 12,
-              borderRadius: 8,
-              color: "#000",
+              padding: 16,
+              borderRadius: 12,
+              color: "#475569",
+              fontSize: 13,
+              lineHeight: 1.6,
+              border: "1px solid #e2e8f0",
+              marginBottom: 20
             }}
           >
             {JSON.stringify(nutrition, null, 2)}
           </pre>
 
-          <div style={{ marginTop: 12 }}>
-            <button
-              disabled={saving || !session}
-              onClick={onSave}
-              title={!session ? "Sign in to save" : ""}
-              style={{
-                padding: "10px 16px",
-                borderRadius: 8,
-                border: "none",
-                background: !session ? "#9ca3af" : "#3b82f6",
-                color: "#fff",
-              }}
-            >
-              {saving ? "Saving..." : "Save to my day"}
-            </button>
-          </div>
+          <button
+            disabled={saving || !session}
+            onClick={onSave}
+            title={!session ? "Sign in to save" : ""}
+            style={{
+              padding: "14px 28px",
+              borderRadius: 12,
+              border: "none",
+              background: !session || saving ? "#cbd5e1" : "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
+              color: "#fff",
+              fontSize: 16,
+              fontWeight: 600,
+              cursor: !session || saving ? "not-allowed" : "pointer",
+              boxShadow: !session || saving ? "none" : "0 4px 16px rgba(102, 126, 234, 0.3)",
+              transition: "all 0.2s"
+            }}
+          >
+            {saving ? "💾 Saving..." : "💾 Save to my day"}
+          </button>
 
-          <p style={{ color: "#6b7280", fontSize: 13, marginTop: 8 }}>Estimates only. Not medical advice.</p>
+          <p style={{ color: "#94a3b8", fontSize: 13, marginTop: 12, fontStyle: "italic" }}>
+            ℹ️ Estimates only. Not medical advice.
+          </p>
         </section>
       )}
     </main>

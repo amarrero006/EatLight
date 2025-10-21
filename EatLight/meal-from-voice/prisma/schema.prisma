@@ -19,6 +19,7 @@ model User {
   accounts      Account[]
   sessions      Session[]
   meals         Meal[]
+  goal          Goal?
   createdAt     DateTime @default(now())
   updatedAt     DateTime @updatedAt
 }
@@ -82,4 +83,21 @@ model Meal {
   updatedAt    DateTime @updatedAt
 
   @@index([userId, recordedAt])
+}
+
+model Goal {
+  id        String   @id @default(cuid())
+  userId    String   @unique
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  calories  Int
+  protein   Int
+  carbs     Int
+  fat       Int
+  fiber     Int?
+  sugar     Int?
+  sodium    Int?
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 }

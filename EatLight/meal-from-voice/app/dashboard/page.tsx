@@ -29,11 +29,67 @@ interface Meal {
   sodium: number | null;
 }
 
+interface Goal {
+  id: string;
+  calories: number;
+  protein: number;
+  carbs: number;
+  fat: number;
+  fiber: number | null;
+  sugar: number | null;
+  sodium: number | null;
+}
+
+function renderProgressBar(name: string, current: number, target: number, unit: string, color: string) {
+  const percentage = Math.round((current / target) * 100);
+  const isOver = current > target;
+  const barWidth = Math.min(percentage, 100); // Cap visual bar at 100%
+  
+  return (
+    <div>
+      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 8 }}>
+        <span style={{ fontSize: 15, fontWeight: 600, color: "#1e293b" }}>{name}</span>
+        <div style={{ textAlign: "right" }}>
+          <span style={{ fontSize: 15, fontWeight: 700, color: isOver ? "#ef4444" : "#1e293b" }}>
+            {current}
+          </span>
+          <span style={{ fontSize: 14, color: "#64748b" }}> / {target} {unit}</span>
+          <span style={{ 
+            fontSize: 14, 
+            fontWeight: 700,
+            color: isOver ? "#ef4444" : percentage >= 90 ? "#f59e0b" : "#22c55e",
+            marginLeft: 12
+          }}>
+            {percentage}%
+          </span>
+        </div>
+      </div>
+      <div style={{ 
+        width: "100%", 
+        height: 12, 
+        background: "#f1f5f9", 
+        borderRadius: 12,
+        overflow: "hidden"
+      }}>
+        <div style={{ 
+          width: `${barWidth}%`, 
+          height: "100%", 
+          background: isOver ? "linear-gradient(90deg, #ef4444 0%, #dc2626 100%)" : `linear-gradient(90deg, ${color} 0%, ${color}dd 100%)`,
+          borderRadius: 12,
+          transition: "width 0.5s ease"
+        }} />
+      </div>
+    </div>
+  );
+}
+
 export default function Dashboard() {
   const { data: session, status } = useSession();
   const [todayData, setTodayData] = useState<DailyTotal | null>(null);
   const [meals, setMeals] = useState<Meal[]>([]);
+  const [goal, setGoal] = useState<Goal | null>(null);
   const [showMeals, setShowMeals] = useState(false);
+  const [showProgress, setShowProgress] = useState(true); // Show by default
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [signingIn, setSigningIn] = useState(false);
@@ -41,10 +97,23 @@ export default function Dashboard() {
   useEffect(() => {
     if (status === "authenticated") {
       fetchTodayData();
+      fetchGoals();
     } else if (status === "unauthenticated") {
       setLoading(false);
     }
   }, [status]);
+
+  async function fetchGoals() {
+    try {
+      const res = await fetch("/api/goals");
+      if (res.ok) {
+        const data = await res.json();
+        setGoal(data.goal);
+      }
+    } catch (e: any) {
+      console.error("Error fetching goals:", e);
+    }
+  }
 
   async function fetchTodayData() {
     setLoading(true);
@@ -88,18 +157,28 @@ export default function Dashboard() {
 
   if (status === "loading") {
     return (
-      <main style={{ maxWidth: 720, margin: "40px auto", padding: 16, fontFamily: "Inter, system-ui, sans-serif" }}>
-        <p>Loading...</p>
+      <main style={{ maxWidth: 800, margin: "0 auto", padding: "60px 24px", fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif", minHeight: "100vh", background: "linear-gradient(to bottom, #f7fafc, #ffffff)" }}>
+        <p style={{ color: "#64748b" }}>⏳ Loading...</p>
       </main>
     );
   }
 
   if (status === "unauthenticated") {
     return (
-      <main style={{ maxWidth: 720, margin: "40px auto", padding: 16, fontFamily: "Inter, system-ui, sans-serif", color: "#000" }}>
-        <h1 style={{ marginBottom: 16 }}>EatLight Dashboard</h1>
-        <div style={{ padding: 24, background: "#f8fafc", borderRadius: 12, textAlign: "center" }}>
-          <p style={{ fontSize: 18, marginBottom: 16 }}>Please sign in to view your dashboard.</p>
+      <main style={{ maxWidth: 800, margin: "0 auto", padding: "60px 24px", fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif", color: "#1a202c", minHeight: "100vh", background: "linear-gradient(to bottom, #f7fafc, #ffffff)" }}>
+        <h1 style={{ 
+          marginBottom: 24, 
+          fontSize: 42, 
+          fontWeight: 700, 
+          background: "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
+          WebkitBackgroundClip: "text",
+          WebkitTextFillColor: "transparent",
+          letterSpacing: "-0.02em"
+        }}>
+          EatLight
+        </h1>
+        <div style={{ padding: 32, background: "#ffffff", borderRadius: 16, textAlign: "center", boxShadow: "0 1px 3px rgba(0,0,0,0.05), 0 10px 30px rgba(0,0,0,0.03)", border: "1px solid #f1f5f9" }}>
+          <p style={{ fontSize: 20, marginBottom: 24, color: "#1e293b", fontWeight: 600 }}>🔒 Please sign in to view your dashboard</p>
           <button
             onClick={async () => {
               console.log("🔵 BUTTON CLICKED - Redirecting to GitHub OAuth");
@@ -131,22 +210,25 @@ export default function Dashboard() {
             }}
             disabled={signingIn}
             style={{
-              padding: "12px 24px",
-              borderRadius: 8,
+              padding: "14px 32px",
+              borderRadius: 12,
               border: "none",
-              background: signingIn ? "#9ca3af" : "#3b82f6",
+              background: signingIn ? "#cbd5e1" : "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
               color: "#fff",
               fontSize: 16,
+              fontWeight: 600,
               cursor: signingIn ? "not-allowed" : "pointer",
-              marginBottom: 12,
+              marginBottom: 16,
+              boxShadow: signingIn ? "none" : "0 4px 16px rgba(102, 126, 234, 0.3)",
+              transition: "all 0.2s"
             }}
           >
-            {signingIn ? "Redirecting to GitHub..." : "Sign in with GitHub"}
+            {signingIn ? "⏳ Redirecting..." : "🚀 Sign in with GitHub"}
           </button>
 
-          <div style={{ marginTop: 16 }}>
-            <Link href="/" style={{ color: "#3b82f6", textDecoration: "underline", fontSize: 14 }}>
-              Go back to home
+          <div>
+            <Link href="/" style={{ color: "#667eea", textDecoration: "none", fontSize: 15, fontWeight: 500 }}>
+              ← Go back to home
             </Link>
           </div>
         </div>
@@ -157,43 +239,78 @@ export default function Dashboard() {
   return (
     <main
       style={{
-        maxWidth: 720,
-        margin: "40px auto",
-        padding: 16,
-        fontFamily: "Inter, system-ui, sans-serif",
-        color: "#000",
+        maxWidth: 800,
+        margin: "0 auto",
+        padding: "60px 24px",
+        fontFamily: "-apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif",
+        color: "#1a202c",
+        minHeight: "100vh",
+        background: "linear-gradient(to bottom, #f7fafc, #ffffff)",
       }}
     >
       {/* Header with Navigation */}
-      <div style={{ marginBottom: 24 }}>
-        <h1 style={{ marginBottom: 8 }}>EatLight</h1>
+      <div style={{ marginBottom: 48 }}>
+        <h1 style={{ 
+          marginBottom: 24, 
+          fontSize: 42, 
+          fontWeight: 700, 
+          background: "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
+          WebkitBackgroundClip: "text",
+          WebkitTextFillColor: "transparent",
+          letterSpacing: "-0.02em"
+        }}>
+          EatLight
+        </h1>
         
         {/* Tab Navigation */}
-        <div style={{ display: "flex", gap: 8, borderBottom: "2px solid #e5e7eb", paddingBottom: 8, marginBottom: 16 }}>
+        <div style={{ display: "flex", gap: 4, background: "#f8fafc", padding: 4, borderRadius: 12, marginBottom: 24, boxShadow: "0 1px 3px rgba(0,0,0,0.05)" }}>
           <Link
             href="/"
             style={{
-              padding: "8px 16px",
-              borderRadius: "8px 8px 0 0",
+              flex: 1,
+              padding: "12px 20px",
+              borderRadius: 10,
               textDecoration: "none",
-              color: "#6b7280",
-              background: "#fff",
-              border: "1px solid #e5e7eb",
-              borderBottom: "none",
+              color: "#64748b",
+              background: "transparent",
+              fontWeight: 500,
+              fontSize: 15,
+              textAlign: "center",
+              transition: "all 0.2s",
             }}
           >
             📝 Log Meal
           </Link>
+          <Link
+            href="/goals"
+            style={{
+              flex: 1,
+              padding: "12px 20px",
+              borderRadius: 10,
+              textDecoration: "none",
+              color: "#64748b",
+              background: "transparent",
+              fontWeight: 500,
+              fontSize: 15,
+              textAlign: "center",
+              transition: "all 0.2s",
+            }}
+          >
+            🎯 Daily Goals
+          </Link>
           <div
             style={{
-              padding: "8px 16px",
-              borderRadius: "8px 8px 0 0",
+              flex: 1,
+              padding: "12px 20px",
+              borderRadius: 10,
               textDecoration: "none",
-              color: "#111827",
-              background: "#f3f4f6",
-              border: "1px solid #e5e7eb",
-              borderBottom: "2px solid #3b82f6",
+              color: "#ffffff",
+              background: "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
               fontWeight: 600,
+              fontSize: 15,
+              textAlign: "center",
+              boxShadow: "0 4px 12px rgba(102, 126, 234, 0.3)",
+              transition: "all 0.2s",
             }}
           >
             📊 Today's Totals
@@ -201,48 +318,77 @@ export default function Dashboard() {
         </div>
 
         {/* User Info */}
-        <div style={{ display: "flex", gap: 8, alignItems: "center", justifyContent: "space-between" }}>
-          <span style={{ color: "#111827", fontSize: 14 }}>
-            Signed in as <strong>{session?.user?.email || session?.user?.name || "you"}</strong>
+        <div style={{ display: "flex", gap: 12, alignItems: "center", justifyContent: "space-between", flexWrap: "wrap" }}>
+          <span style={{ color: "#475569", fontSize: 15 }}>
+            Signed in as <strong style={{ color: "#1e293b" }}>{session?.user?.email || session?.user?.name || "you"}</strong>
           </span>
           <button
             onClick={() => signOut()}
-            style={{ padding: "8px 12px", borderRadius: 8, border: "1px solid #e5e7eb", background: "#fff", fontSize: 14, cursor: "pointer" }}
+            style={{ 
+              padding: "8px 16px", 
+              borderRadius: 8, 
+              border: "1px solid #e2e8f0", 
+              background: "#ffffff", 
+              fontSize: 14, 
+              cursor: "pointer",
+              color: "#64748b",
+              fontWeight: 500,
+              transition: "all 0.2s"
+            }}
           >
             Sign out
           </button>
         </div>
       </div>
 
-      <h2 style={{ fontSize: 24, marginBottom: 16 }}>Today's Nutrition</h2>
+      <h2 style={{ fontSize: 32, marginBottom: 24, fontWeight: 700, color: "#1e293b" }}>📈 Today's Nutrition</h2>
 
-      {loading && <p>Loading your data...</p>}
+      {loading && <p style={{ color: "#64748b", fontSize: 15 }}>⏳ Loading your data...</p>}
 
       {error && (
-        <div style={{ marginTop: 8, color: "#b91c1c", padding: 12, background: "#fee", borderRadius: 8 }}>
-          <strong>Error:</strong> {error}
+        <div style={{ 
+          marginTop: 16, 
+          padding: 16, 
+          background: "linear-gradient(135deg, #fef2f2 0%, #fee2e2 100%)",
+          borderRadius: 12,
+          color: "#991b1b",
+          border: "1px solid #fecaca",
+          boxShadow: "0 2px 8px rgba(220, 38, 38, 0.1)"
+        }}>
+          <strong>⚠️ Error:</strong> {error}
         </div>
       )}
 
       {!loading && !error && !todayData && (
-        <div style={{ padding: 24, background: "#f8fafc", borderRadius: 12, textAlign: "center" }}>
-          <p style={{ fontSize: 18, color: "#6b7280", marginBottom: 8 }}>No meals logged today yet</p>
-          <p style={{ fontSize: 14, color: "#9ca3af" }}>
+        <div style={{ 
+          padding: 48, 
+          background: "#ffffff", 
+          borderRadius: 16, 
+          textAlign: "center",
+          boxShadow: "0 1px 3px rgba(0,0,0,0.05), 0 10px 30px rgba(0,0,0,0.03)",
+          border: "1px solid #f1f5f9"
+        }}>
+          <div style={{ fontSize: 48, marginBottom: 16 }}>🍽️</div>
+          <p style={{ fontSize: 20, color: "#1e293b", marginBottom: 8, fontWeight: 600 }}>No meals logged today yet</p>
+          <p style={{ fontSize: 15, color: "#64748b", marginBottom: 24 }}>
             Start tracking your nutrition by logging your first meal!
           </p>
           <Link
             href="/"
             style={{
               display: "inline-block",
-              marginTop: 16,
-              padding: "10px 20px",
-              background: "#3b82f6",
+              padding: "14px 28px",
+              background: "linear-gradient(135deg, #667eea 0%, #764ba2 100%)",
               color: "#fff",
-              borderRadius: 8,
+              borderRadius: 12,
               textDecoration: "none",
+              fontWeight: 600,
+              fontSize: 16,
+              boxShadow: "0 4px 16px rgba(102, 126, 234, 0.3)",
+              transition: "all 0.2s"
             }}
           >
-            Log a Meal
+            ✨ Log Your First Meal
           </Link>
         </div>
       )}
@@ -250,83 +396,165 @@ export default function Dashboard() {
       {todayData && (
         <div>
           {/* Macros Cards */}
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(150px, 1fr))", gap: 16, marginBottom: 24 }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))", gap: 20, marginBottom: 32 }}>
             {/* Calories */}
-            <div style={{ padding: 16, background: "#fef3c7", borderRadius: 12, border: "2px solid #fbbf24" }}>
-              <div style={{ fontSize: 12, color: "#92400e", marginBottom: 4, fontWeight: 600 }}>CALORIES</div>
-              <div style={{ fontSize: 28, fontWeight: 700, color: "#92400e" }}>{todayData.calories}</div>
-              <div style={{ fontSize: 12, color: "#92400e" }}>kcal</div>
+            <div style={{ 
+              padding: 24, 
+              background: "linear-gradient(135deg, #fef3c7 0%, #fef08a 100%)",
+              borderRadius: 16, 
+              border: "none",
+              boxShadow: "0 4px 20px rgba(251, 191, 36, 0.2)",
+              transition: "transform 0.2s"
+            }}>
+              <div style={{ fontSize: 11, color: "#92400e", marginBottom: 8, fontWeight: 700, letterSpacing: "0.05em" }}>CALORIES</div>
+              <div style={{ fontSize: 36, fontWeight: 800, color: "#78350f", marginBottom: 4 }}>{todayData.calories}</div>
+              <div style={{ fontSize: 13, color: "#92400e", fontWeight: 600 }}>kcal</div>
             </div>
 
             {/* Protein */}
-            <div style={{ padding: 16, background: "#dbeafe", borderRadius: 12, border: "2px solid #3b82f6" }}>
-              <div style={{ fontSize: 12, color: "#1e3a8a", marginBottom: 4, fontWeight: 600 }}>PROTEIN</div>
-              <div style={{ fontSize: 28, fontWeight: 700, color: "#1e3a8a" }}>{todayData.protein}</div>
-              <div style={{ fontSize: 12, color: "#1e3a8a" }}>grams</div>
+            <div style={{ 
+              padding: 24, 
+              background: "linear-gradient(135deg, #dbeafe 0%, #bfdbfe 100%)",
+              borderRadius: 16, 
+              border: "none",
+              boxShadow: "0 4px 20px rgba(59, 130, 246, 0.2)",
+              transition: "transform 0.2s"
+            }}>
+              <div style={{ fontSize: 11, color: "#1e3a8a", marginBottom: 8, fontWeight: 700, letterSpacing: "0.05em" }}>PROTEIN</div>
+              <div style={{ fontSize: 36, fontWeight: 800, color: "#1e3a8a", marginBottom: 4 }}>{todayData.protein}</div>
+              <div style={{ fontSize: 13, color: "#1e3a8a", fontWeight: 600 }}>grams</div>
             </div>
 
             {/* Carbs */}
-            <div style={{ padding: 16, background: "#fce7f3", borderRadius: 12, border: "2px solid #ec4899" }}>
-              <div style={{ fontSize: 12, color: "#831843", marginBottom: 4, fontWeight: 600 }}>CARBS</div>
-              <div style={{ fontSize: 28, fontWeight: 700, color: "#831843" }}>{todayData.carbs}</div>
-              <div style={{ fontSize: 12, color: "#831843" }}>grams</div>
+            <div style={{ 
+              padding: 24, 
+              background: "linear-gradient(135deg, #fce7f3 0%, #fbcfe8 100%)",
+              borderRadius: 16, 
+              border: "none",
+              boxShadow: "0 4px 20px rgba(236, 72, 153, 0.2)",
+              transition: "transform 0.2s"
+            }}>
+              <div style={{ fontSize: 11, color: "#831843", marginBottom: 8, fontWeight: 700, letterSpacing: "0.05em" }}>CARBS</div>
+              <div style={{ fontSize: 36, fontWeight: 800, color: "#831843", marginBottom: 4 }}>{todayData.carbs}</div>
+              <div style={{ fontSize: 13, color: "#831843", fontWeight: 600 }}>grams</div>
             </div>
 
             {/* Fat */}
-            <div style={{ padding: 16, background: "#dcfce7", borderRadius: 12, border: "2px solid #22c55e" }}>
-              <div style={{ fontSize: 12, color: "#14532d", marginBottom: 4, fontWeight: 600 }}>FAT</div>
-              <div style={{ fontSize: 28, fontWeight: 700, color: "#14532d" }}>{todayData.fat}</div>
-              <div style={{ fontSize: 12, color: "#14532d" }}>grams</div>
+            <div style={{ 
+              padding: 24, 
+              background: "linear-gradient(135deg, #dcfce7 0%, #bbf7d0 100%)",
+              borderRadius: 16, 
+              border: "none",
+              boxShadow: "0 4px 20px rgba(34, 197, 94, 0.2)",
+              transition: "transform 0.2s"
+            }}>
+              <div style={{ fontSize: 11, color: "#14532d", marginBottom: 8, fontWeight: 700, letterSpacing: "0.05em" }}>FAT</div>
+              <div style={{ fontSize: 36, fontWeight: 800, color: "#14532d", marginBottom: 4 }}>{todayData.fat}</div>
+              <div style={{ fontSize: 13, color: "#14532d", fontWeight: 600 }}>grams</div>
             </div>
           </div>
 
           {/* Additional Nutrients */}
-          <div style={{ padding: 16, background: "#f8fafc", borderRadius: 12, marginBottom: 24 }}>
-            <h3 style={{ fontSize: 16, marginBottom: 12, fontWeight: 600 }}>Additional Nutrients</h3>
-            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: 12 }}>
+          <div style={{ 
+            padding: 24, 
+            background: "#ffffff", 
+            borderRadius: 16, 
+            marginBottom: 32,
+            boxShadow: "0 1px 3px rgba(0,0,0,0.05), 0 10px 30px rgba(0,0,0,0.03)",
+            border: "1px solid #f1f5f9"
+          }}>
+            <h3 style={{ fontSize: 18, marginBottom: 20, fontWeight: 600, color: "#1e293b" }}>🥬 Additional Nutrients</h3>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(120px, 1fr))", gap: 20 }}>
               <div>
-                <div style={{ fontSize: 12, color: "#6b7280", marginBottom: 2 }}>Fiber</div>
-                <div style={{ fontSize: 18, fontWeight: 600, color: "#111827" }}>{todayData.fiber}g</div>
+                <div style={{ fontSize: 13, color: "#64748b", marginBottom: 6, fontWeight: 500 }}>Fiber</div>
+                <div style={{ fontSize: 24, fontWeight: 700, color: "#1e293b" }}>{todayData.fiber}<span style={{ fontSize: 16, fontWeight: 600, color: "#64748b" }}>g</span></div>
               </div>
               <div>
-                <div style={{ fontSize: 12, color: "#6b7280", marginBottom: 2 }}>Sugar</div>
-                <div style={{ fontSize: 18, fontWeight: 600, color: "#111827" }}>{todayData.sugar}g</div>
+                <div style={{ fontSize: 13, color: "#64748b", marginBottom: 6, fontWeight: 500 }}>Sugar</div>
+                <div style={{ fontSize: 24, fontWeight: 700, color: "#1e293b" }}>{todayData.sugar}<span style={{ fontSize: 16, fontWeight: 600, color: "#64748b" }}>g</span></div>
               </div>
               <div>
-                <div style={{ fontSize: 12, color: "#6b7280", marginBottom: 2 }}>Sodium</div>
-                <div style={{ fontSize: 18, fontWeight: 600, color: "#111827" }}>{todayData.sodium}mg</div>
+                <div style={{ fontSize: 13, color: "#64748b", marginBottom: 6, fontWeight: 500 }}>Sodium</div>
+                <div style={{ fontSize: 24, fontWeight: 700, color: "#1e293b" }}>{todayData.sodium}<span style={{ fontSize: 16, fontWeight: 600, color: "#64748b" }}>mg</span></div>
               </div>
             </div>
           </div>
+
+          {/* No Goals Set Message */}
+          {!goal && (
+            <div style={{ 
+              padding: 20, 
+              background: "linear-gradient(135deg, #fef3c7 0%, #fef08a 100%)",
+              borderRadius: 12,
+              marginBottom: 24,
+              border: "1px solid #fbbf24",
+              boxShadow: "0 2px 8px rgba(251, 191, 36, 0.1)"
+            }}>
+              <p style={{ fontSize: 15, color: "#78350f", margin: 0, fontWeight: 500 }}>
+                💡 <strong>Set your daily goals</strong> to track your progress! 
+                <Link href="/goals" style={{ color: "#92400e", fontWeight: 700, marginLeft: 8, textDecoration: "underline" }}>
+                  Set Goals →
+                </Link>
+              </p>
+            </div>
+          )}
 
           {/* Action Buttons */}
           <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
             <button
               onClick={fetchTodayData}
               style={{
-                padding: "10px 20px",
-                borderRadius: 8,
-                border: "1px solid #e5e7eb",
-                background: "#fff",
-                color: "#111827",
-                fontSize: 14,
+                padding: "12px 24px",
+                borderRadius: 12,
+                border: "1px solid #e2e8f0",
+                background: "#ffffff",
+                color: "#475569",
+                fontSize: 15,
+                fontWeight: 600,
                 cursor: "pointer",
+                transition: "all 0.2s",
+                boxShadow: "0 1px 3px rgba(0,0,0,0.05)"
               }}
             >
               🔄 Refresh
             </button>
 
+            {goal && (
+              <button
+                onClick={() => setShowProgress(!showProgress)}
+                style={{
+                  padding: "12px 24px",
+                  borderRadius: 12,
+                  border: "none",
+                  background: showProgress ? "linear-gradient(135deg, #f59e0b 0%, #d97706 100%)" : "#ffffff",
+                  color: showProgress ? "#fff" : "#475569",
+                  fontSize: 15,
+                  fontWeight: 600,
+                  cursor: "pointer",
+                  transition: "all 0.2s",
+                  boxShadow: showProgress ? "0 4px 16px rgba(245, 158, 11, 0.3)" : "0 1px 3px rgba(0,0,0,0.05)",
+                  border: showProgress ? "none" : "1px solid #e2e8f0"
+                }}
+              >
+                {showProgress ? "📊 Hide Progress" : "📊 Show Goal Progress"}
+              </button>
+            )}
+
             {meals.length > 0 && (
               <button
                 onClick={() => setShowMeals(!showMeals)}
                 style={{
-                  padding: "10px 20px",
-                  borderRadius: 8,
-                  border: "1px solid #e5e7eb",
-                  background: showMeals ? "#3b82f6" : "#fff",
-                  color: showMeals ? "#fff" : "#111827",
-                  fontSize: 14,
+                  padding: "12px 24px",
+                  borderRadius: 12,
+                  border: "none",
+                  background: showMeals ? "linear-gradient(135deg, #667eea 0%, #764ba2 100%)" : "#ffffff",
+                  color: showMeals ? "#fff" : "#475569",
+                  fontSize: 15,
+                  fontWeight: 600,
                   cursor: "pointer",
+                  transition: "all 0.2s",
+                  boxShadow: showMeals ? "0 4px 16px rgba(102, 126, 234, 0.3)" : "0 1px 3px rgba(0,0,0,0.05)",
+                  border: showMeals ? "none" : "1px solid #e2e8f0"
                 }}
               >
                 {showMeals ? "📋 Hide Meals" : `📋 Show All Meals (${meals.length})`}
@@ -336,8 +564,15 @@ export default function Dashboard() {
 
           {/* Meals List */}
           {showMeals && meals.length > 0 && (
-            <div style={{ marginTop: 24, padding: 16, background: "#f8fafc", borderRadius: 12 }}>
-              <h3 style={{ fontSize: 18, marginBottom: 16, fontWeight: 600 }}>Today's Meals</h3>
+            <div style={{ 
+              marginTop: 32, 
+              padding: 24, 
+              background: "#ffffff", 
+              borderRadius: 16,
+              boxShadow: "0 1px 3px rgba(0,0,0,0.05), 0 10px 30px rgba(0,0,0,0.03)",
+              border: "1px solid #f1f5f9"
+            }}>
+              <h3 style={{ fontSize: 20, marginBottom: 20, fontWeight: 600, color: "#1e293b" }}>🍽️ Today's Meals</h3>
               <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
                 {meals.map((meal) => {
                   const time = new Date(meal.recordedAt).toLocaleTimeString("en-US", {
@@ -352,42 +587,43 @@ export default function Dashboard() {
                     <div
                       key={meal.id}
                       style={{
-                        padding: 12,
-                        background: "#fff",
-                        borderRadius: 8,
-                        border: "1px solid #e5e7eb",
+                        padding: 20,
+                        background: "#f8fafc",
+                        borderRadius: 12,
+                        border: "1px solid #e2e8f0",
+                        transition: "all 0.2s"
                       }}
                     >
-                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "start", marginBottom: 8 }}>
+                      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "start", marginBottom: 12 }}>
                         <div style={{ flex: 1 }}>
-                          <div style={{ fontSize: 16, fontWeight: 600, color: "#111827", marginBottom: 4 }}>
+                          <div style={{ fontSize: 16, fontWeight: 600, color: "#1e293b", marginBottom: 6 }}>
                             {sourceIcon} {displayName}
                           </div>
-                          <div style={{ fontSize: 12, color: "#6b7280" }}>{time}</div>
+                          <div style={{ fontSize: 13, color: "#64748b", fontWeight: 500 }}>{time}</div>
                         </div>
                       </div>
                       <div
                         style={{
                           display: "grid",
-                          gridTemplateColumns: "repeat(4, 1fr)",
-                          gap: 8,
-                          fontSize: 12,
-                          color: "#6b7280",
-                          paddingTop: 8,
-                          borderTop: "1px solid #e5e7eb",
+                          gridTemplateColumns: "repeat(auto-fit, minmax(100px, 1fr))",
+                          gap: 12,
+                          fontSize: 13,
+                          color: "#64748b",
+                          paddingTop: 12,
+                          borderTop: "2px solid #e2e8f0",
                         }}
                       >
                         <div>
-                          <span style={{ fontWeight: 600 }}>{meal.calories}</span> cal
+                          <span style={{ fontWeight: 700, color: "#1e293b", fontSize: 15 }}>{meal.calories}</span> <span style={{ fontWeight: 500 }}>cal</span>
                         </div>
                         <div>
-                          <span style={{ fontWeight: 600 }}>{meal.protein}</span>g protein
+                          <span style={{ fontWeight: 700, color: "#1e293b", fontSize: 15 }}>{meal.protein}</span><span style={{ fontWeight: 500 }}>g protein</span>
                         </div>
                         <div>
-                          <span style={{ fontWeight: 600 }}>{meal.carbs}</span>g carbs
+                          <span style={{ fontWeight: 700, color: "#1e293b", fontSize: 15 }}>{meal.carbs}</span><span style={{ fontWeight: 500 }}>g carbs</span>
                         </div>
                         <div>
-                          <span style={{ fontWeight: 600 }}>{meal.fat}</span>g fat
+                          <span style={{ fontWeight: 700, color: "#1e293b", fontSize: 15 }}>{meal.fat}</span><span style={{ fontWeight: 500 }}>g fat</span>
                         </div>
                       </div>
                     </div>
@@ -397,8 +633,52 @@ export default function Dashboard() {
             </div>
           )}
 
-          <p style={{ color: "#6b7280", fontSize: 13, marginTop: 16 }}>
-            Data shown is for today only. Estimates based on AI analysis.
+          {/* Goal Progress */}
+          {showProgress && goal && (
+            <div style={{ 
+              marginTop: 32, 
+              padding: 24, 
+              background: "#ffffff", 
+              borderRadius: 16,
+              boxShadow: "0 1px 3px rgba(0,0,0,0.05), 0 10px 30px rgba(0,0,0,0.03)",
+              border: "1px solid #f1f5f9"
+            }}>
+              <h3 style={{ fontSize: 20, marginBottom: 20, fontWeight: 600, color: "#1e293b" }}>🎯 Goal Progress</h3>
+              <div style={{ display: "flex", flexDirection: "column", gap: 20 }}>
+                {/* Calories Progress */}
+                {renderProgressBar("Calories", todayData.calories, goal.calories, "kcal", "#fbbf24")}
+                
+                {/* Protein Progress */}
+                {renderProgressBar("Protein", todayData.protein, goal.protein, "g", "#3b82f6")}
+                
+                {/* Carbs Progress */}
+                {renderProgressBar("Carbs", todayData.carbs, goal.carbs, "g", "#ec4899")}
+                
+                {/* Fat Progress */}
+                {renderProgressBar("Fat", todayData.fat, goal.fat, "g", "#22c55e")}
+                
+                {/* Optional nutrients */}
+                {goal.fiber && renderProgressBar("Fiber", todayData.fiber, goal.fiber, "g", "#8b5cf6")}
+                {goal.sugar && renderProgressBar("Sugar", todayData.sugar, goal.sugar, "g", "#f97316")}
+                {goal.sodium && renderProgressBar("Sodium", todayData.sodium, goal.sodium, "mg", "#ef4444")}
+              </div>
+
+              <div style={{ 
+                marginTop: 24, 
+                padding: 16, 
+                background: "#f8fafc", 
+                borderRadius: 12,
+                border: "1px solid #e2e8f0"
+              }}>
+                <p style={{ fontSize: 14, color: "#64748b", margin: 0 }}>
+                  💡 <strong>Tip:</strong> Update your goals in the <Link href="/goals" style={{ color: "#667eea", fontWeight: 600 }}>Daily Goals</Link> tab.
+                </p>
+              </div>
+            </div>
+          )}
+
+          <p style={{ color: "#94a3b8", fontSize: 13, marginTop: 24, fontStyle: "italic", textAlign: "center" }}>
+            ℹ️ Data shown is for today only. Estimates based on AI analysis.
           </p>
         </div>
       )}
